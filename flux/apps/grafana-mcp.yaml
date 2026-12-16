@@ -56,17 +56,6 @@ spec:
       - --healthz-address=:8080
     env:
       GRAFANA_USAGE_STATS: disabled
-    readinessProbe:
-      httpGet:
-        path: /healthz
-        port: 8080
-      periodSeconds: 10
-    livenessProbe:
-      httpGet:
-        path: /healthz
-        port: 8080
-      initialDelaySeconds: 10
-      periodSeconds: 20
     resources:
       requests:
         cpu: 25m
