@@ -47,21 +47,4 @@ apiVersion: v1alpha1
 kind: UnattendedInstallConfig
 provisioning:
   diskSelector:
-    match: disk.dev_path == "/dev/nvme0n1"
-  wipe: false
----
-apiVersion: v1alpha1
-kind: VolumeConfig
-name: EPHEMERAL
-provisioning:
-  maxSize: 50GiB
-  grow: false
----
-apiVersion: v1alpha1
-kind: RawVolumeConfig
-name: linstor-pool
-provisioning:
-  diskSelector:
-    match: system_disk
-  minSize: 10GiB
-  grow: true
+    match: disk.wwid == "eui.e8238fa6bf530001001b444a415f5841"

@@ -21,9 +21,38 @@ kind: UnattendedInstallConfig
 installer:
   image: factory.talos.dev/metal-installer-secureboot/2a8f860e85d68f135547fc38658c80da66a43f019fa47dcf943191534a88bcc7:v1.15.0
 provisioning:
-  diskSelector:
-    match: disk.dev_path == "/dev/sda"
   wipe: false
+---
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: EPHEMERAL
+provisioning:
+  maxSize: 50GiB
+  grow: false
+---
+apiVersion: v1alpha1
+kind: RawVolumeConfig
+name: linstor-pool
+provisioning:
+  diskSelector:
+    match: system_disk
+  minSize: 10GiB
+  grow: true
+---
+apiVersion: v1alpha1
+kind: FilesystemTrimConfig
+interval: 168h
+chunkSize: 1GiB
+chunkDelay: 250ms
+---
+apiVersion: v1alpha1
+kind: DiskSMARTConfig
+interval: 30m
+---
+apiVersion: v1alpha1
+kind: WorkloadResourceConfig
+reserved:
+  memory: 512Mi
 ---
 apiVersion: v1alpha1
 kind: ResolverConfig
@@ -61,6 +90,7 @@ serviceSubnets:
 apiVersion: v1alpha1
 kind: KubePrismConfig
 port: 7445
+readinessCheck: true
 ---
 apiVersion: v1alpha1
 kind: KubeTalosAPIAccessConfig

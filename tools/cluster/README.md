@@ -15,11 +15,11 @@ The configuration is layered so credentials remain encrypted at rest in Git:
 - `base-controlplane.yaml` contains settings shared by all three control-plane
   nodes. It retains a minimal legacy `v1alpha1` document for settings that Talos
   1.15 has not moved to typed documents, followed by typed configuration
-  documents for discovery, installation, DNS, Kubernetes components, and node
-  behavior.
+  documents for discovery, installation, storage, DNS, Kubernetes components,
+  and node behavior.
 - `k8s-node1.yaml`, `k8s-node2.yaml`, and `k8s-node3.yaml` contain typed documents
   for hostname, network link selection, static addressing, DHCPv6, the
-  control-plane VIP, kernel modules, installation disk, and storage volumes.
+  control-plane VIP, kernel modules, and installation disk selection.
 - `bare-metal.yaml` is an Image Factory schematic, not a machine configuration
   patch. It lists the system extensions included in the bare-metal image.
 
@@ -27,6 +27,22 @@ The physical network interfaces are assigned the stable alias `lan0`. Node 1
 selects its Intel interface with the `igc` driver; nodes 2 and 3 select their USB
 interfaces with the `r8152` driver. The remaining network documents refer to the
 alias instead of kernel-assigned interface names.
+
+## Local storage
+
+Each node selects its installation disk by WWID. When replacing an SSD, run
+`talosctl get disks` against the replacement node and update its
+`UnattendedInstallConfig` selector before installing. Verify the target disk
+and always compose the shared patch with the matching node patch.
+
+The shared patch caps EPHEMERAL at 50 GiB and allocates remaining system disk
+space to the raw partition used by LINSTOR at
+`/dev/disk/by-partlabel/r-linstor-pool`. Talos trims eligible filesystems
+weekly in 1 GiB chunks with 250 ms pauses to spread I/O on the shared NVMe.
+LINSTOR PVC trimming remains separate.
+
+Talos polls SMART every 30 minutes. Use `talosctl get smart` for current
+health and Scrutiny for historical measurements.
 
 ## Talos 1.15 etcd configuration
 
