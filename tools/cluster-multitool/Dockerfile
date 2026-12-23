@@ -26,7 +26,7 @@ FROM alpine:3.25.1
 
 # Build environment variables for versions
 # renovate: datasource=docker depName=registry.k8s.io/kube-apiserver
-ENV KUBERNETES_VERSION="v1.37.3"
+ENV KUBERNETES_VERSION="v1.38.0"
 # renovate: datasource=github-tags depName=siderolabs/talos
 ENV TALOS_VERSION="v1.15.0"
 
