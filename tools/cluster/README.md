@@ -14,7 +14,7 @@ The configuration is layered so credentials remain encrypted at rest in Git:
   never commit that private identity or a decrypted copy of this file.
 - `base-controlplane.yaml` contains settings shared by all three control-plane
   nodes. It retains a minimal legacy `v1alpha1` document for settings that Talos
-  1.14 has not moved to typed documents, followed by typed configuration
+  1.15 has not moved to typed documents, followed by typed configuration
   documents for discovery, installation, DNS, Kubernetes components, and node
   behavior.
 - `k8s-node1.yaml`, `k8s-node2.yaml`, and `k8s-node3.yaml` contain typed documents
@@ -28,25 +28,27 @@ selects its Intel interface with the `igc` driver; nodes 2 and 3 select their US
 interfaces with the `r8152` driver. The remaining network documents refer to the
 alias instead of kernel-assigned interface names.
 
-## Talos 1.14 Migration
+## Talos 1.15 etcd configuration
 
-Talos 1.14 still reads the legacy `v1alpha1` document for compatibility, but it
-rejects configurations that define the same setting in both legacy and typed
-documents. In particular, `secrets.sops.yaml` owns the cluster name and API
-endpoint, so this repository intentionally does not add a `KubeClusterConfig`
-document.
+Use Talos 1.15 or newer on every control-plane node before applying these
+files. The encrypted base stores the existing etcd CA as PEM in
+`EtcdCAConfig.issuingCA`. The shared patch sets the metrics listener in
+`EtcdMemberConfig.extraArgs`. These documents replace the entire legacy
+`cluster.etcd` section. Never combine the two formats or regenerate the CA
+during migration.
 
-Upgrade every node to Talos 1.14 before applying these patches. Talos 1.13 does
-not understand all of the new document kinds. The safe order is:
+The encrypted base still owns the cluster name and API endpoint. Leave
+`KubeClusterConfig` out of the shared patch to avoid duplicate settings.
 
-1. Allow the existing legacy configuration to remain in place while tuppr
-   upgrades Talos.
-2. After all nodes run Talos 1.14, compose and validate the new configuration.
-3. Apply one node at a time and verify node readiness before continuing.
+Before applying, compare the Kubernetes image tags with the live cluster and
+run the apply command below with `--dry-run` on each node. Treat the diff as
+sensitive. Apply to one node at a time and check `talosctl etcd status` across
+all three members and `kubectl get nodes` before continuing. Changes to etcd
+arguments can restart etcd even when Talos reports no reboot is needed.
 
 ## Compose and Validate
 
-Use Talos 1.14 tooling. The following creates a complete configuration in a
+Use talosctl 1.15 or newer. The following creates a complete configuration in a
 temporary directory; the output contains credentials and must not be committed:
 
 Set `SOPS_AGE_KEY_FILE` to the dedicated Talos age identity before running these
