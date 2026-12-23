@@ -44,6 +44,25 @@ LINSTOR PVC trimming remains separate.
 Talos polls SMART every 30 minutes. Use `talosctl get smart` for current
 health and Scrutiny for historical measurements.
 
+## Workload isolation
+
+The shared patch mounts EPHEMERAL with `nosuid,nodev` and puts the container
+runtime, kubelet and pods in separate PID and mount namespaces from Talos.
+Even a `hostPID` pod sees the sandbox's PID namespace. Use CSI storage drivers.
+The in-tree iSCSI plugin cannot reach the host's iscsid with isolation enabled.
+
+Changing `SecurityProfileConfig.workloadIsolation` requires a reboot even
+when the apply dry run reports that no reboot is required. Drain and reboot
+one node at a time during maintenance. Check `/var` in `/proc/mounts` and
+the kubelet's `NSpid` in `/proc/<pid>/status` through `talosctl read`.
+An isolated kubelet has both a host PID and a nested PID. A running
+`sandboxd` service alone does not confirm isolation.
+
+Before continuing, verify etcd health, node readiness, Cilium, Intel GPU
+resources, Scrutiny collection and LINSTOR replica synchronization. If a
+workload is incompatible, stop the rollout, set `workloadIsolation: false`
+on the affected node and reboot it again before retrying.
+
 ## Talos 1.15 etcd configuration
 
 Use Talos 1.15 or newer on every control-plane node before applying these

@@ -26,6 +26,8 @@ provisioning:
 apiVersion: v1alpha1
 kind: VolumeConfig
 name: EPHEMERAL
+mount:
+  secure: true
 provisioning:
   maxSize: 50GiB
   grow: false
@@ -48,6 +50,10 @@ chunkDelay: 250ms
 apiVersion: v1alpha1
 kind: DiskSMARTConfig
 interval: 30m
+---
+apiVersion: v1alpha1
+kind: SecurityProfileConfig
+workloadIsolation: true
 ---
 apiVersion: v1alpha1
 kind: WorkloadResourceConfig
