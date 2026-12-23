@@ -49,11 +49,13 @@ spec:
         name: grafana-mcp-secret
         key: server-token
     disableWrite: true
+    allowedHosts:
+      extra:
+        - grafana-mcp.i.recompiled.org
+        - grafana-mcp.i.recompiled.org:443
     extraArgs:
       - --transport=streamable-http
       - --address=:8000
-      - --allowed-hosts=grafana-mcp.i.recompiled.org,grafana-mcp.i.recompiled.org:443,localhost:8000,127.0.0.1:8000
-      - --healthz-address=:8080
     env:
       GRAFANA_USAGE_STATS: disabled
     resources:
