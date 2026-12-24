@@ -84,6 +84,13 @@ spec:
           out_of_order_time_window: 6h
           compactor_block_upload_enabled: true  # Enable historical block uploads from Thanos
 
+    # Allow old and new pod series to coexist during a rolling reboot.
+    # This single-tenant deployment uses the anonymous tenant.
+    runtimeConfig:
+      overrides:
+        anonymous:
+          max_global_series_per_user: 750000
+
     alertmanager:
       enabled: false
 

@@ -72,6 +72,111 @@ spec:
         oauth_auto_login: false
         disable_login_form: false
 
+    # Use the existing Mimir datasource and LINSTOR warning contact point.
+    alerting:
+      drbd.yaml:
+        apiVersion: 1
+        groups:
+          - orgId: 1
+            name: DRBD replication
+            folder: Kubernetes
+            interval: 1m
+            rules:
+              - uid: drbd-peer-out-of-sync
+                title: DRBD volume out of sync
+                condition: B
+                for: 15m
+                noDataState: NoData
+                execErrState: Error
+                labels:
+                  severity: warning
+                notification_settings:
+                  receiver: Joe-Pushover
+                annotations:
+                  summary: 'DRBD out of sync on {{ `{{ or $labels.persistentvolumeclaim $labels.name }}` }}'
+                  description: >-
+                    Check the peer counters and resync progress on all satellites.
+                    LINSTOR can report UpToDate while blocks remain marked.
+                data:
+                  - refId: A
+                    datasourceUid: bf4fg97sqg9vka
+                    relativeTimeRange: {from: 600, to: 0}
+                    model:
+                      refId: A
+                      instant: true
+                      range: false
+                      # Aggregate both directions. Keep resources without PVC metadata.
+                      expr: |
+                        max by (cluster, name, volume) (
+                          drbd_peerdevice_outofsync_bytes{job="drbd-reactor"}
+                        ) * on (cluster, name) group_left (namespace, persistentvolumeclaim)
+                        label_replace(
+                          max by (cluster, namespace, persistentvolumeclaim, volumename) (
+                            kube_persistentvolumeclaim_info{volumename!=""}
+                          ), "name", "$1", "volumename", "(.+)"
+                        )
+                        or on (cluster, name, volume)
+                        max by (cluster, name, volume) (
+                          drbd_peerdevice_outofsync_bytes{job="drbd-reactor"}
+                        )
+                  - &positive
+                    refId: B
+                    datasourceUid: __expr__
+                    relativeTimeRange: {from: 0, to: 0}
+                    model:
+                      refId: B
+                      type: threshold
+                      expression: A
+                      conditions:
+                        - type: query
+                          evaluator: {type: gt, params: [0]}
+                          operator: {type: and}
+                          query: {params: [B]}
+                          reducer: {type: last, params: []}
+              - uid: drbd-peer-metrics-missing
+                title: DRBD peer metrics missing
+                condition: B
+                for: 10m
+                noDataState: NoData
+                execErrState: Error
+                labels:
+                  severity: warning
+                notification_settings:
+                  receiver: Joe-Pushover
+                annotations:
+                  summary: 'Incomplete DRBD metrics on {{ `{{ $labels.node }}` }}'
+                  description: >-
+                    Check DRBD Reactor, Alloy remote writes and Mimir series limits
+                    before assuming that replication is healthy.
+                data:
+                  - refId: A
+                    datasourceUid: bf4fg97sqg9vka
+                    relativeTimeRange: {from: 600, to: 0}
+                    model:
+                      refId: A
+                      instant: true
+                      range: false
+                      # Each R3 claim has two peers per node on this three-node cluster.
+                      expr: |
+                        max by (cluster, node) (kube_node_info{cluster="talos"})
+                        * on (cluster) group_left ()
+                        (2 * count by (cluster) (
+                          max by (cluster, volumename) (
+                            kube_persistentvolumeclaim_info{storageclass="linstor-r3", volumename!=""}
+                          )
+                        ))
+                        - on (cluster, node)
+                        (
+                          count by (cluster, node) (
+                            max by (cluster, node, conn_name, name, volume) (
+                              drbd_peerdevice_outofsync_bytes{job="drbd-reactor"}
+                            )
+                          )
+                          or on (cluster, node)
+                          0 * max by (cluster, node) (kube_node_info{cluster="talos"})
+                        )
+                  - *positive
+
     resources:
       requests:
         cpu: 100m
