@@ -36,27 +36,6 @@ spec:
     crds: CreateReplace
     remediation:
       retries: 3
-  # Header mode normally grants arbitrary impersonation. Scope it to the
-  # only identity accepted by the console proxy, including its implicit group.
-  postRenderers:
-    - kustomize:
-        patches:
-          - target:
-              kind: ClusterRole
-              name: kopiur-ui
-            patch: |-
-              - op: test
-                path: /rules/0/resources
-                value: [users]
-              - op: add
-                path: /rules/0/resourceNames
-                value: [joe@recompiled.org]
-              - op: test
-                path: /rules/1/resources
-                value: [groups]
-              - op: add
-                path: /rules/1/resourceNames
-                value: ["system:authenticated"]
   values:
     installScope: cluster
     features:
@@ -65,14 +44,16 @@ spec:
     ui:
       enabled: true
       auth:
-        userHeader: X-Auth-Request-Email
-        proxySecret:
-          existingSecret: kopiur-ui-proxy
+        # Caddy checks the Auth0 email. Only Caddy may reach the UI
+        # because all console requests use this fixed Kubernetes identity.
+        anonymous:
+          enabled: true
+          user: kopiur-console
       rbac:
         bindings:
           - role: user
             users:
-              - joe@recompiled.org
+              - kopiur-console
       networkPolicy:
         enabled: true
         proxySelector:
@@ -120,7 +101,3 @@ spec:
     name: flux-system
   wait: true
   timeout: 10m
-  decryption:
-    provider: sops
-    secretRef:
-      name: sops-age

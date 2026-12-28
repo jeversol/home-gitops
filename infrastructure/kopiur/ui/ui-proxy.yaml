@@ -29,12 +29,6 @@ spec:
             readOnlyRootFilesystem: true
             capabilities:
               drop: [ALL]
-          env:
-            - name: KOPIUR_PROXY_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: kopiur-ui-proxy
-                  key: token
           ports:
             - name: http
               containerPort: 8080

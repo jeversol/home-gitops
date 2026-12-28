@@ -23,7 +23,7 @@
 		reverse_proxy @admin kopiur-ui:8090 {
 			header_up -Cookie
 			header_up -Authorization
-			header_up X-Kopiur-Proxy-Token {env.KOPIUR_PROXY_TOKEN}
+			header_up -X-Auth-Request-Email
 		}
 		respond 403
 	}
