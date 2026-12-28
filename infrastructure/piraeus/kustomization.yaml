@@ -6,3 +6,11 @@ resources:
   - storage-pool.yaml
   - storageclasses.yaml
   - drbd-tls.yaml
+  - trim-rbac.yaml
+  - trim-cronjob.yaml
+configMapGenerator:
+  - name: linstor-fstrim
+    namespace: piraeus-datastore
+    files:
+      - linstor-fstrim.sh
+      - trim-mounted.sh
