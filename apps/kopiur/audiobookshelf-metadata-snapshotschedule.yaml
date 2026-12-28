@@ -1,0 +1,10 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: audiobookshelf-metadata-nightly
+  namespace: media
+spec:
+  policyRef:
+    name: audiobookshelf-metadata
+  schedule:
+    cron: "30 2 * * *"

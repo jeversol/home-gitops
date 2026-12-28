@@ -1,0 +1,34 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: defaults
+spec:
+  repository:
+    kind: ClusterRepository
+    name: home-cluster
+  copyMethod: Clone
+  staging:
+    storageClassName: linstor-r1
+  retention:
+    keepDaily: 7
+    keepWeekly: 4
+  compression:
+    compressor: zstd
+  readiness:
+    mode: RunOutcome
+    failureThreshold: 2
+  verification:
+    verifyFilesPercent: 5
+    successExpr: >-
+      stats.files > 0 && stats.errors == 0 &&
+      (tier != 'deep' || restored.checksumMatches)
+  mover:
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+          - ALL
+      seccompProfile:
+        type: RuntimeDefault
+  credentialProjection:
+    enabled: true

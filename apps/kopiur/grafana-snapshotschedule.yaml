@@ -8,7 +8,3 @@ spec:
     name: grafana
   schedule:
     cron: "0 7 * * *"
-    timezone: UTC
-    jitter: 10m
-    runOnCreate: false
-    concurrencyPolicy: Forbid

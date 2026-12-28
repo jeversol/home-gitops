@@ -1,0 +1,22 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: forgejo
+  namespace: forgejo
+spec:
+  sources:
+    - pvc:
+        name: forgejo-data
+  verification:
+    quick:
+      schedule:
+        cron: "45 4 * * *"
+    deep:
+      schedule:
+        cron: "0 11 1 * *"
+      capacity: 7Gi
+  mover:
+    securityContext:
+      runAsUser: 1000
+      runAsGroup: 1000
+      runAsNonRoot: true

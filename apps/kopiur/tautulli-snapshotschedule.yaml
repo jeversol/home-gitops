@@ -7,8 +7,4 @@ spec:
   policyRef:
     name: tautulli
   schedule:
-    cron: "30 4 * * *"
-    timezone: UTC
-    jitter: 10m
-    runOnCreate: false
-    concurrencyPolicy: Forbid
+    cron: "15 4 * * *"

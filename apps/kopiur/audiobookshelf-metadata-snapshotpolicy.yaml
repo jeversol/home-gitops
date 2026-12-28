@@ -1,0 +1,22 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: audiobookshelf-metadata
+  namespace: media
+spec:
+  sources:
+    - pvc:
+        name: audiobookshelf-metadata
+  verification:
+    quick:
+      schedule:
+        cron: "20 3 * * 0"
+    deep:
+      schedule:
+        cron: "0 11 5 * *"
+      capacity: 12Gi
+  mover:
+    securityContext:
+      runAsUser: 1029
+      runAsGroup: 65537
+      runAsNonRoot: true

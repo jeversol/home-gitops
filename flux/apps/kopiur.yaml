@@ -11,10 +11,12 @@ spec:
     kind: GitRepository
     name: flux-system
   wait: true
-  timeout: 10m
+  timeout: 30m
   dependsOn:
     - name: kopiur-config
     - name: media
+    - name: media-audiobookshelf
+    - name: forgejo
     - name: homebridge
     - name: o11y
     - name: spoolman-bambu

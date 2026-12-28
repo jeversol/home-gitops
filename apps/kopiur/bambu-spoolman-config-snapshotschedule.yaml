@@ -8,7 +8,3 @@ spec:
     name: bambu-spoolman-config
   schedule:
     cron: "0 8 * * *"
-    timezone: UTC
-    jitter: 10m
-    runOnCreate: false
-    concurrencyPolicy: Forbid

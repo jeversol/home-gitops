@@ -20,6 +20,14 @@ spec:
       key: KOPIA_PASSWORD
   create:
     enabled: true
+  scheduleDefaults:
+    timezone: UTC
+    jitter: 10m
+  concurrency:
+    maxConcurrentVerifyJobs: 2
+  moverDefaults:
+    scratch:
+      storageClassName: linstor-r1
   allowedNamespaces:
     all: true
   credentialProjection:
