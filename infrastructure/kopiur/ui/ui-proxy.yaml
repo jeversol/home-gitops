@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kopiur-ui-proxy
+  namespace: kopiur-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kopiur-ui-proxy
+  template:
+    metadata:
+      labels:
+        app: kopiur-ui-proxy
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: caddy
+          image: caddy:2.11.9-alpine
+          command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          env:
+            - name: KOPIUR_PROXY_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: kopiur-ui-proxy
+                  key: token
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            tcpSocket:
+              port: http
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: config
+              mountPath: /etc/caddy
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: kopiur-ui-proxy
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kopiur-ui-proxy
+  namespace: kopiur-system
+spec:
+  selector:
+    app: kopiur-ui-proxy
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

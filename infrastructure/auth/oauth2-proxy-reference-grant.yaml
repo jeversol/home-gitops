@@ -21,6 +21,9 @@ spec:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
       namespace: media
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      namespace: kopiur-system
   to:
     - group: ""
       kind: Service

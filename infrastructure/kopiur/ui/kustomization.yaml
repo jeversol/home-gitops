@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ui-proxy-secret.yaml
+  - ui-proxy.yaml
+  - ui-route.yaml
+
+configMapGenerator:
+  - name: kopiur-ui-proxy
+    namespace: kopiur-system
+    files:
+      - Caddyfile
