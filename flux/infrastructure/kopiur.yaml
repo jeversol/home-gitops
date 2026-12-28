@@ -50,7 +50,7 @@ spec:
           enabled: true
           user: kopiur-console
       rbac:
-        # Bind browse separately in kopiur-system and restrict session exec to Kopia.
+        # Browse sessions run in the snapshot namespace. Bind each namespace separately.
         browseRole: true
         execPolicy:
           enabled: true
