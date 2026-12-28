@@ -50,6 +50,13 @@ spec:
           enabled: true
           user: kopiur-console
       rbac:
+        # Bind browse separately in kopiur-system and restrict session exec to Kopia.
+        browseRole: true
+        execPolicy:
+          enabled: true
+          subjects:
+            - kind: User
+              name: kopiur-console
         bindings:
           - role: user
             users:
