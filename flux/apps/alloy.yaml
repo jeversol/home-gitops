@@ -1155,6 +1155,35 @@ spec:
             }
           }
 
+          // Each Alloy agent discovers only pods on its own node. Preserve
+          // Kopiur's namespace label, which identifies the protected workload.
+          discovery.relabel "kopiur" {
+            targets = discovery.kubernetes.pods.targets
+
+            rule {
+              source_labels = [
+                "__meta_kubernetes_namespace",
+                "__meta_kubernetes_pod_label_app_kubernetes_io_instance",
+                "__meta_kubernetes_pod_label_app_kubernetes_io_component",
+                "__meta_kubernetes_pod_container_port_name",
+                "__meta_kubernetes_pod_phase",
+              ]
+              regex  = "kopiur-system;kopiur;controller;metrics;Running"
+              action = "keep"
+            }
+
+            rule {
+              target_label = "cluster"
+              replacement  = "talos"
+            }
+          }
+
+          prometheus.scrape "kopiur" {
+            targets    = discovery.relabel.kopiur.output
+            job_name   = "kopiur"
+            forward_to = [prometheus.remote_write.mimir.receiver]
+          }
+
           // Scrape LINSTOR controller metrics (storage pool capacity, volume/resource state)
           prometheus.scrape "linstor" {
             targets = discovery.relabel.linstor.output
