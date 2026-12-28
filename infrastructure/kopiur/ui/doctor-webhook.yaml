@@ -1,0 +1,24 @@
+# Doctor's admission probe uses dry-run, which requires the same RBAC as a real create.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kopiur-ui-doctor-webhook
+  namespace: kopiur-system
+rules:
+  - apiGroups: ["kopiur.home-operations.com"]
+    resources: ["snapshotpolicies"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kopiur-ui-doctor-webhook
+  namespace: kopiur-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kopiur-ui-doctor-webhook
+subjects:
+  - kind: User
+    apiGroup: rbac.authorization.k8s.io
+    name: kopiur-console

@@ -3,6 +3,7 @@ kind: Kustomization
 
 resources:
   - doctor-rolebinding.yaml
+  - doctor-webhook.yaml
   - ui-proxy.yaml
   - ui-route.yaml
 
