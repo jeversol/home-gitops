@@ -3,6 +3,7 @@ kind: SnapshotSchedule
 metadata:
   name: defaults
 spec:
+  failedJobsHistoryLimit: 3
   readiness:
     mode: RunOutcome
     failureThreshold: 2
