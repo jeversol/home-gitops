@@ -80,6 +80,14 @@ spec:
       enabled: false
     createInternalTLS: "cert-manager"
     linstorCluster:
+      patches:
+        - target:
+            kind: Service
+            name: linstor-controller
+          patch: |-
+            - op: replace
+              path: /spec/ipFamilyPolicy
+              value: SingleStack
       properties:
         - name: DrbdOptions/Net/tls
           value: "yes"
