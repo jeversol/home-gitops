@@ -131,6 +131,68 @@ sops exec-file tools/cluster/secrets.sops.yaml \
 Use `192.168.1.222` with `k8s-node2.yaml` and `192.168.1.223` with
 `k8s-node3.yaml`. Apply and verify one node before moving to the next.
 
+## Move Cilium IPv4 pod routes to VLAN 30
+
+Keep IPv6 enabled. The kubelet selects IPv4 from `10.30.0.0/24` and retains
+IPv6 selection through `::/0`. Keep the default gateway, Talos management
+addresses and LoadBalancer announcements on the main LAN.
+
+1. Wait for Flux to reconcile the Cilium HelmRelease. Check the live
+   DaemonSet before restarting any agent. Expect `1 3 3` for the maximum
+   unavailable, ready and desired counts.
+
+   ```fish
+   flux get helmrelease cilium -n kube-system
+   kubectl -n kube-system get ds cilium -o json | jq '.spec.updateStrategy.rollingUpdate.maxUnavailable, .status.numberReady, .status.desiredNumberScheduled'
+   ```
+
+2. Use the layered Talos command above with `--mode=no-reboot --dry-run`
+   for each node. Expect only the `KubeNodeConfig.nodeIP` change. Remove
+   `--dry-run` to apply one node at a time. Verify each node remains Ready
+   with its expected VLAN IPv4 address and existing IPv6 address.
+
+   ```fish
+   kubectl get nodes -o custom-columns='NODE:.metadata.name,ADDRESSES:.status.addresses[*].address'
+   ```
+
+3. Wait for several days of stable VLAN connectivity and verify backups.
+   DRBD uses pod routes, so schedule the route change in a maintenance
+   window. Check health below before starting and after each agent restart.
+   Skip agents already using the VLAN address with correct peer routes.
+   For a stale agent, identify the exact pod on the chosen node.
+
+   ```fish
+   kubectl -n kube-system get pods -l k8s-app=cilium -o wide
+   ```
+
+   Delete only that agent pod with `kubectl -n kube-system delete pod POD_NAME`.
+   Direct deletion bypasses the DaemonSet rollout limit. Wait for a new
+   Ready agent on that node and three Ready agents in total. Verify its
+   CiliumNode IPv4 address and routes **to** that node from both peers.
+   Other agents may still advertise LAN addresses until restarted.
+
+   ```fish
+   set nodes 192.168.1.221,192.168.1.222,192.168.1.223
+   kubectl get ciliumnodes -o custom-columns='NODE:.metadata.name,ADDRESSES:.spec.addresses[*].ip'
+   talosctl get routes -n $nodes | grep '10\.244\.'
+   cilium status --wait --wait-duration 5m
+   talosctl etcd status -n $nodes
+   kubectl -n piraeus-datastore exec deploy/linstor-controller -- linstor node list
+   kubectl -n piraeus-datastore exec deploy/linstor-controller -- linstor resource list --faulty
+   kubectl get clusters.postgresql.cnpg.io -A
+   kubectl get --raw='/readyz'
+   nc -vz 192.168.1.241 32400
+   nc -vz 192.168.1.243 443
+   ```
+
+   Stop on routing errors, an offline satellite, degraded replication,
+   etcd disagreement, database issues or failed connectivity. After all
+   agents converge, expect two remote IPv4 pod routes per node through
+   `lan0.30`, with next hops in `10.30.0.0/24`. Verify IPv6 routes still
+   use the LAN. To restore LAN IPv4 selection, explicitly select
+   `192.168.1.0/24` alongside `::/0` in `KubeNodeConfig`, verify the node
+   addresses and repeat the controlled agent refresh. Leave etcd on VLAN 30.
+
 ## Version Management
 
 Renovate tracks the Kubernetes component images in `base-controlplane.yaml` and

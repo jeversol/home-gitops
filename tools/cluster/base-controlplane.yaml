@@ -78,6 +78,10 @@ labels:
   node-role.kubernetes.io/control-plane: ""
   node.kubernetes.io/exclude-from-external-load-balancers: ""
 taints: {}
+nodeIP:
+  validSubnets:
+    - 10.30.0.0/24
+    - ::/0
 ---
 apiVersion: v1alpha1
 kind: KubeletConfig
