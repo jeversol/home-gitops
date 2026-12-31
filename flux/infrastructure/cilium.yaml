@@ -20,6 +20,7 @@ metadata:
   namespace: kube-system
 spec:
   interval: 30m
+  timeout: 20m
   chartRef:
     kind: OCIRepository
     name: cilium
@@ -78,6 +79,10 @@ spec:
       replicas: 1
       rollOutPods: true
     rollOutCiliumPods: true
+    updateStrategy:
+      type: RollingUpdate
+      rollingUpdate:
+        maxUnavailable: 1
     routingMode: native
     securityContext:
       capabilities:
