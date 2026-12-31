@@ -10,3 +10,4 @@ resources:
   - cilium-loadbalancer-pool.yaml
   - cilium-l2-announcements.yaml
   - gateway-class-config.yaml
+  - ipv4-canary.yaml
