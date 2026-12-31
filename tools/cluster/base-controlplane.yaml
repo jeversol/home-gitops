@@ -81,7 +81,6 @@ taints: {}
 nodeIP:
   validSubnets:
     - 10.30.0.0/24
-    - ::/0
 ---
 apiVersion: v1alpha1
 kind: KubeletConfig
@@ -96,10 +95,8 @@ kind: KubeNetworkConfig
 dnsDomain: cluster.local
 podSubnets:
   - 10.244.0.0/16
-  - fd00:10:244::/48
 serviceSubnets:
   - 10.96.0.0/12
-  - fd00:10:96::/112
 ---
 apiVersion: v1alpha1
 kind: KubePrismConfig
@@ -127,8 +124,6 @@ certExtraSANs:
   - k8s-node2.i.recompiled.org
   - k8s-node3.i.recompiled.org
   - talos.i.recompiled.org
-extraArgs:
-  service-cluster-ip-range: 10.96.0.0/12,fd00:10:96::/108
 resources:
   requests:
     cpu: 350m
@@ -188,8 +183,8 @@ kind: KubeControllerManagerConfig
 image: registry.k8s.io/kube-controller-manager:v1.38.0
 extraArgs:
   bind-address: 0.0.0.0
+  # Existing nodes retain immutable IPv6 pod CIDRs.
   cluster-cidr: 10.244.0.0/16,fd00:10:244::/48
-  service-cluster-ip-range: 10.96.0.0/12,fd00:10:96::/112
   terminated-pod-gc-threshold: "10"
 ---
 apiVersion: v1alpha1
