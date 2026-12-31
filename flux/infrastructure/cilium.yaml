@@ -81,8 +81,7 @@ spec:
       mode: kubernetes
     ipv4NativeRoutingCIDR: 10.244.0.0/16
     ipv6:
-      enabled: true
-    ipv6NativeRoutingCIDR: fd00:10:244::/48
+      enabled: false
     k8sServiceHost: localhost
     k8sServicePort: 7445
     kubeProxyReplacement: true
