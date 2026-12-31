@@ -48,3 +48,11 @@ kind: UnattendedInstallConfig
 provisioning:
   diskSelector:
     match: disk.wwid == "eui.36355430529034560025384600000001"
+---
+apiVersion: v1alpha1
+kind: VLANConfig
+name: lan0.30
+vlanID: 30
+parent: lan0
+addresses:
+  - address: 10.30.0.223/24
