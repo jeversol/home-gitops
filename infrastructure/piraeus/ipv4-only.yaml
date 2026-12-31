@@ -1,0 +1,7 @@
+apiVersion: piraeus.io/v1
+kind: LinstorSatelliteConfiguration
+metadata:
+  name: ipv4-only
+spec:
+  ipFamilies:
+    - IPv4

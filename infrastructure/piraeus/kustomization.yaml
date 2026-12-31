@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - talos-override.yaml
+  - ipv4-only.yaml
   - storage-pool.yaml
   - storageclasses.yaml
   - drbd-tls.yaml
