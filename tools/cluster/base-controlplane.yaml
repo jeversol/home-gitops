@@ -8,6 +8,10 @@ machine:
 ---
 apiVersion: v1alpha1
 kind: EtcdMemberConfig
+advertisedSubnets:
+  - 10.30.0.0/24
+listenSubnets:
+  - 10.30.0.0/24
 extraArgs:
   listen-metrics-urls: http://0.0.0.0:2381
 ---
