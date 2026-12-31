@@ -31,6 +31,21 @@ spec:
   upgrade:
     remediation:
       retries: 3
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              group: gateway.networking.k8s.io
+              kind: GatewayClass
+              name: cilium
+            patch: |-
+              - op: add
+                path: /spec/parametersRef
+                value:
+                  group: cilium.io
+                  kind: CiliumGatewayClassConfig
+                  name: cilium-ipv4
+                  namespace: kube-system
   values:
     autoDirectNodeRoutes: true
     cgroup:
