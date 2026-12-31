@@ -4,6 +4,8 @@ kind: CiliumL2AnnouncementPolicy
 metadata:
   name: cilium-l2-policy
 spec:
+  interfaces:
+    - '^enp.*$'
   loadBalancerIPs: true
   serviceSelector:
     matchExpressions:
@@ -17,6 +19,8 @@ kind: CiliumL2AnnouncementPolicy
 metadata:
   name: plex-l2-policy
 spec:
+  interfaces:
+    - '^enp.*$'
   loadBalancerIPs: true
   serviceSelector:
     matchLabels:
