@@ -21,7 +21,7 @@ spec:
       dnsPolicy: ClusterFirstWithHostNet
       containers:
         - name: homebridge
-          image: homebridge/homebridge:2026-12-31
+          image: homebridge/homebridge:2027-01-02
           env:
             - name: TZ
               value: "America/New_York"
