@@ -10,7 +10,7 @@ RUN apk add --no-cache \
 # renovate: datasource=pypi depName=kubernetes
 ENV PYPI_KUBERNETES_VERSION="37.0.3"
 # renovate: datasource=pypi depName=PyJWT
-ENV PYPI_PYJWT_VERSION="2.15.1"
+ENV PYPI_PYJWT_VERSION="2.16.0"
 # renovate: datasource=pypi depName=requests
 ENV PYPI_REQUESTS_VERSION="2.34.2"
 # renovate: datasource=pypi depName=s3cmd
